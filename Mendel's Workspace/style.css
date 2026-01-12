@@ -1,0 +1,220 @@
+/* ==========================================
+   1. RESET & DASAR LAYOUT
+   ========================================== */
+* { box-sizing: border-box; }
+body, html { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #000; font-family: sans-serif; }
+
+#app-container {
+    width: 1920px; height: 1080px;
+    position: absolute; left: 50%; top: 50%;
+    transform: translate(-50%, -50%);
+    overflow: hidden; background: #000;
+}
+
+/* ==========================================
+   2. SISTEM SCENE (NAVIGASI)
+   ========================================== */
+.scene { position: absolute; width: 100%; height: 100%; display: none; opacity: 0; transition: opacity 0.8s ease; }
+.active-scene { display: block !important; opacity: 1; }
+.bg-full { width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+/* ==========================================
+   3. ANIMASI
+   ========================================== */
+@keyframes bloom { 0% { transform: scale(0); opacity: 0; } 100% { transform: scale(1); opacity: 1; } }
+@keyframes blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.3; } }
+@keyframes lamp-glow { from { filter: brightness(1); } to { filter: brightness(1.3) drop-shadow(0 0 20px rgba(255,255,200,0.5)); } }
+@keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+
+/* ==========================================
+   4. HOME & MENU
+   ========================================== */
+.menu-wrapper { position: absolute; left: 473px; top: 206px; width: 940px; height: 490px; z-index: 30; cursor: pointer; }
+.papan-menu { width: 100%; height: 100%; transition: 0.3s; }
+.menu-wrapper:hover .papan-menu { filter: drop-shadow(0 0 25px white); transform: scale(1.02); }
+.lampu-kiri, .lampu-kanan { position: absolute; z-index: 50; width: 601px; animation: lamp-glow 3s infinite alternate; }
+.lampu-kiri { left: 25px; top: 0; }
+.lampu-kanan { left: 1193px; top: 0; }
+
+.menu-item-wrapper { position: absolute; width: 431px; height: 431px; z-index: 100; cursor: pointer; transition: 0.3s; }
+.menu-item-wrapper:hover { transform: scale(1.05); filter: drop-shadow(0 0 20px white); }
+.locked { cursor: not-allowed; opacity: 0.7; filter: grayscale(1); }
+
+/* ==========================================
+   5. WORKSPACE ASSETS & HOVER (TERPADU)
+   ========================================== */
+
+/* Ambil koordinat dari kode LAMA */
+#asset-buku, #asset-buku-f2, #asset-buku-dihi { position: absolute; left: 0px; top: -33px; z-index: 100; width: 204px; }
+
+#clipboard-instruksi, #clipboard-f2, #clipboard-dihi { 
+    position: absolute; left: -58px; top: 81px; width: 381px; z-index: 90; 
+    cursor: pointer; transition: 0.2s; 
+}
+
+#asset-tas, #asset-tas-f2, #asset-tas-dihi { 
+    position: absolute; left: -30px; top: 503px; z-index: 30; width: 450px; transition: 0.2s; 
+}
+
+#clipboard-instruksi:hover, #clipboard-f2:hover, #clipboard-dihi:hover, 
+#asset-tas:hover, #asset-tas-f2:hover, #asset-tas-dihi:hover {
+    filter: drop-shadow(0 0 15px white); transform: scale(1.05); 
+}
+
+/* --- LOGIKA HOVER TAS (MELALUI SENSOR) --- */
+/* Gunakan + karena sensor diletakkan sebelum gambar di HTML */
+/* --- KOORDINAT SENSOR TAS (F1 & F2) --- */
+#bag-area, #bag-area-f2, #bag-area-dihi {
+    position: absolute;
+    left: 0px; 
+    top: 506px; 
+    width: 397px; 
+    height: 574px; 
+    z-index: 110; /* Pastikan di atas gambar tas */
+    cursor: pointer;
+    /* border: 2px solid red;  <-- Hapus komentar ini jika ingin melihat area sensornya */
+}
+
+/* --- LOGIKA HOVER TAS (MENGGUNAKAN SIMBOL ~) --- */
+/* Saat kursor menyentuh area sensor, gambar tas di dekatnya bercahaya */
+#bag-area:hover ~ #asset-tas,
+#bag-area-f2:hover ~ #asset-tas-f2,
+#bag-area-dihi:hover ~ #asset-tas-dihi {
+    filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.9));
+    transform: scale(1.03);
+}
+
+/* ==========================================
+   6. DRAG & DROP POOL
+   ========================================== */
+.pool-container {
+    position: absolute; bottom: -300px; left: 50%; transform: translateX(-50%);
+    background: rgba(0,0,0,0.8); padding: 20px; border-radius: 20px;
+    display: flex; gap: 15px; transition: bottom 0.5s ease; z-index: 200;
+}
+.pool-container.show { bottom: 50px; }
+.draggable { cursor: grab; transition: transform 0.2s; }
+.drop-zone { position: absolute; z-index: 40; }
+
+.draggable { cursor: grab; z-index: 150; }
+/* Efek hover untuk kartu yang bisa di-drag */
+.draggable:hover {
+    filter: drop-shadow(0 0 15px rgba(255, 255, 255, 0.8));
+    transform: scale(1.08); /* Kartu sedikit membesar saat di-hover */
+    cursor: grab;
+}
+.drop-zone { position: absolute; border: 2px dashed rgba(255,255,255,0.2); display: flex; align-items: center; justify-content: center; z-index: 50; }
+.flower-result { width: 90%; display: none; animation: bloom 0.6s forwards; }
+.gamet-stack { position: absolute; }
+.gamet-stack img { position: absolute; left: 0; top: 0; }
+
+/* ==========================================
+   7. COORDINATES F1
+   ========================================== */
+#target-gamet-top-1 { left: 786px; top: 230px; width: 104px; height: 104px; }
+#target-gamet-top-2 { left: 1001px; top: 230px; width: 104px; height: 104px; }
+#target-gamet-side-1 { left: 604px; top: 422px; width: 104px; height: 104px; }
+#target-gamet-side-2 { left: 604px; top: 614px; width: 104px; height: 104px; }
+#cell-1-1 { left: 737px; top: 354px; width: 210px; height: 210px; }
+#cell-1-2 { left: 948px; top: 354px; width: 210px; height: 210px; }
+#cell-2-1 { left: 737px; top: 564px; width: 210px; height: 210px; }
+#cell-2-2 { left: 948px; top: 564px; width: 210px; height: 210px; }
+
+/* ==========================================
+   7b. COORDINATES F2
+   ========================================== */
+#target-f2-top-1 { left: 786px; top: 230px; width: 104px; height: 104px; }
+#target-f2-top-2 { left: 1001px; top: 230px; width: 104px; height: 104px; }
+#target-f2-side-1 { left: 604px; top: 422px; width: 104px; height: 104px; }
+#target-f2-side-2 { left: 604px; top: 614px; width: 104px; height: 104px; }
+#f2-cell-1-1 { left: 737px; top: 354px; width: 210px; height: 210px; }
+#f2-cell-1-2 { left: 948px; top: 354px; width: 210px; height: 210px; }
+#f2-cell-2-1 { left: 737px; top: 564px; width: 210px; height: 210px; }
+#f2-cell-2-2 { left: 948px; top: 564px; width: 210px; height: 210px; }
+
+/* ==========================================
+   8. OVERLAY & LOADER
+   ========================================== */
+#mission-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.85); z-index: 10000; display: none; align-items: center; justify-content: center; backdrop-filter: blur(5px); }
+.mission-content img { max-width: 1500px; filter: drop-shadow(0 0 30px black); }
+.mission-content {
+    display: flex;
+    flex-direction: column; /* Menyusun aset secara vertikal (gambar di atas, teks di bawah) */
+    align-items: center;    /* Memastikan semua isi di dalamnya berada di tengah secara horizontal */
+    text-align: center;
+    max-width: 80%;
+}
+.tap-text { 
+   color: white;
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; /* Font lebih modern */
+    font-size: 24px;            /* Atur ukuran font di sini */
+    font-weight: 500;           /* Ketebalan font (medium) */
+    margin-top: 40px;           /* Atur jarak dari gambar papan misi */
+    letter-spacing: 2px;        /* Jarak antar huruf agar lebih elegan */
+    animation: blink 1.5s infinite;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.5); /* Bayangan agar mudah dibaca */ 
+    pointer-events: none;
+}
+
+#scene-splash { z-index: 9000; background: #000; }
+.loader-box { position: absolute; bottom: 50px; width: 100%; text-align: center; color: white; font-family: 'Chalkduster'; font-size: 24px; }
+.spinner { margin: 10px auto; width: 40px; height: 40px; border: 4px solid #fff3; border-top: 2px solid #fff; border-radius: 50%; animation: spin 1s linear infinite; }
+.btn-exit { position: absolute; top: 20px; right: 20px; z-index: 1000; padding: 10px 20px; cursor: pointer; }
+
+@font-face {
+    font-family: 'Chalkduster';
+    src: url('Assets/Chalkduster.ttf');
+}
+/* ==========================================
+   9. WORKSPACE DIHIBRID
+   ========================================== */
+/* Dihibrid Grid */
+.dihi-gamet { width: 100px; height: 100px; }
+.dihi-cell { width: 115px; height: 95px; }
+/* KOORDINAT DIHIBRID */
+/* --- DIHIBRID COORDINATES SYSTEM --- */
+
+/* Gamet Atas (target-dihi-top-...) */
+#target-dihi-top-1, #target-dihi-top-2, #target-dihi-top-3, #target-dihi-top-4 { top: 251px; }
+#target-dihi-top-1 { left: 730px; }
+#target-dihi-top-2 { left: 870px; }
+#target-dihi-top-3 { left: 1010px; }
+#target-dihi-top-4 { left: 1150px; }
+
+/* Gamet Samping (target-dihi-side-...) */
+#target-dihi-side-1, #target-dihi-side-2, #target-dihi-side-3, #target-dihi-side-4 { left: 594px; }
+#target-dihi-side-1 { top: 377px; }
+#target-dihi-side-2 { top: 485px; }
+#target-dihi-side-3 { top: 593px; }
+#target-dihi-side-4 { top: 701px; }
+
+/* 16 Cells Grid Mapping */
+/* Kolom X */
+#dihi-cell-1-1, #dihi-cell-2-1, #dihi-cell-3-1, #dihi-cell-4-1 { left: 706px; }
+#dihi-cell-1-2, #dihi-cell-2-2, #dihi-cell-3-2, #dihi-cell-4-2 { left: 846px; }
+#dihi-cell-1-3, #dihi-cell-2-3, #dihi-cell-3-3, #dihi-cell-4-3 { left: 986px; }
+#dihi-cell-1-4, #dihi-cell-2-4, #dihi-cell-3-4, #dihi-cell-4-4 { left: 1126px; }
+
+/* Baris Y */
+#dihi-cell-1-1, #dihi-cell-1-2, #dihi-cell-1-3, #dihi-cell-1-4 { top: 364px; }
+#dihi-cell-2-1, #dihi-cell-2-2, #dihi-cell-2-3, #dihi-cell-2-4 { top: 472px; }
+#dihi-cell-3-1, #dihi-cell-3-2, #dihi-cell-3-3, #dihi-cell-3-4 { top: 580px; }
+#dihi-cell-4-1, #dihi-cell-4-2, #dihi-cell-4-3, #dihi-cell-4-4 { top: 688px; }
+
+/* Stack System */
+.stack-container { 
+    position: relative; 
+    width: 100px; 
+    height: 100px; 
+} 
+.gamet-stack { position: absolute; display: flex; align-items: center; justify-content: center; z-index: 50; }
+.stack-container img, .gamet-stack img { position: absolute; transition: 0.2s; }
+.stack-container img:nth-child(2) { transform: translate(5px, 5px); }
+.stack-container img:nth-child(3) { transform: translate(10px, 10px); }
+.stack-container img:nth-child(4) { transform: translate(15px, 15px); }
+
+/* Hover Tas Dihibrid melalui sensor */
+#bag-area-dihi:hover ~ #asset-tas-dihi {
+    filter: drop-shadow(0 0 25px rgba(255, 255, 255, 0.9));
+    transform: scale(1.03);
+}
